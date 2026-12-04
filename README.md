@@ -10,6 +10,12 @@ Sistem terdiri dari dua aplikasi web yang berbagi satu database:
 
 Komunikasi lewat WhatsApp (tautan wa.me). Pembayaran hanya Cash/Transfer manual. Tanpa akun pelanggan.
 
+## Tautan
+
+- Website Pelanggan: https://adeypersonal-jpg.github.io/AMS-SISE/
+- Panel Teknisi: https://adeypersonal-jpg.github.io/AMS-SISE/panel/ (PIN demo `1234`)
+- SRS v2.0: [docs/SRS-SISE-ADI-MULTI-SERVICE-v2.0.docx](docs/SRS-SISE-ADI-MULTI-SERVICE-v2.0.docx)
+
 ## Struktur
 
 ```
