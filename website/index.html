@@ -32,47 +32,39 @@ button,.b{display:inline-block;padding:10px 16px;border:0;border-radius:8px;back
 <nav><b>ADI MULTI SERVICE</b><div><a href="#beranda">Beranda</a><a href="#status">SISE Cek Status</a></div></nav>
 <div class="w" id="app"></div>
 <script>
-var WA="6281200000000"; // TBD: ganti nomor WhatsApp Adi
-var AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var API="../api/",cap=null;
 var ST=["Barang Masuk","Pengecekan","Menunggu Persetujuan","Sedang Diperbaiki","Selesai","Sudah Diambil"];
-var D={req:[],gig:[],log:[]},mem=false,authed=false,fails=0,cap=null;
-function load(){try{var s=localStorage.getItem("sise");if(s)D=JSON.parse(s)}catch(e){mem=true}
-if(!D.req.length&&!D.gig.length){D.req.push({id:"RQ-"+gen(6),nama:"Contoh Pelanggan",hp:"081234567890",jenis:"TV",keluhan:"Layar mati, lampu indikator menyala",tgl:new Date().toISOString(),st:"Baru"})}}
-function save(){try{localStorage.setItem("sise",JSON.stringify(D))}catch(e){mem=true}}
-function gen(n){var s="",a=new Uint32Array(n);crypto.getRandomValues(a);for(var i=0;i<n;i++)s+=AL[a[i]%AL.length];return s}
-function uniq(p){var c;do{c=p+gen(6)}while(D.gig.concat(D.req).some(function(x){return x.id===c}));return c}
+var NET="Server tidak dapat dihubungi. Coba lagi nanti.";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function fd(t){return new Date(t).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}
-function rp(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
-function lg(a){D.log.push({t:new Date().toISOString(),a:a});save()}
 function $(id){return document.getElementById(id)}
+async function api(p,b){try{var r=await fetch(API+p,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),credentials:"same-origin"}:{credentials:"same-origin"});var j=await r.json().catch(function(){return{}});return{ok:r.ok,s:r.status,j:j}}catch(e){return{ok:false,s:0,j:{error:NET}}}}
 function view(){var h=location.hash.replace("#","")||"beranda";var A=$("app");
-if(h==="status")A.innerHTML=status();else A.innerHTML=home();
-if(h==="beranda"||h==="")newCap()}
-function newCap(){var a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);cap=a+b;var e=$("cq");if(e)e.textContent=a+" + "+b+" = ?"}
+if(h==="status")A.innerHTML=status();else{A.innerHTML=home();newCap()}}
+async function newCap(){var r=await api("public/captcha.php"),e=$("cq");if(e)e.textContent=r.ok?r.j.soal:"(gagal memuat)"}
 function home(){return '<h1>Servis Elektronik Terpercaya</h1><p class="mu">ADI MULTI SERVICE melayani perbaikan perangkat elektronik rumah tangga: TV, kulkas, mesin cuci, kipas, dan lainnya.</p>'+
 '<div class="g"><div class="c"><h2>Tentang Kami</h2><p class="mu">Dikelola oleh Adi, teknisi berpengalaman. [Isi profil, alamat, jam buka di sini]</p></div>'+
 '<div class="c"><h2>Alur Servis</h2><p class="mu">1. Kirim keluhan &rarr; 2. Kami hubungi Anda &rarr; 3. Bawa barang ke bengkel &rarr; 4. Pengecekan &amp; persetujuan biaya &rarr; 5. Perbaikan &rarr; 6. Ambil barang &amp; terima nota PDF.</p></div></div>'+
 '<div class="c" id="f"><h2>Ada yang mau diperbaiki? Kirim keluhan di sini</h2>'+
 '<label>Nama</label><input id="n" maxlength="60"><label>Nomor HP / WhatsApp</label><input id="h" inputmode="tel" maxlength="16"><label>Jenis perangkat</label><input id="j" maxlength="60" placeholder="contoh: TV LED 32 inci">'+
 '<label>Keluhan</label><textarea id="k" maxlength="600"></textarea><label>Verifikasi: <span id="cq"></span></label><input id="cv" inputmode="numeric">'+
-'<label style="font-weight:400"><input type="checkbox" id="ck" style="width:auto"> Saya setuju data saya dipakai hanya untuk keperluan servis (UU PDP).</label><div id="fe" class="er"></div><button onclick="kirim()">Kirim Keluhan</button></div>'+
+'<label style="font-weight:400"><input type="checkbox" id="ck" style="width:auto"> Saya setuju data saya dipakai hanya untuk keperluan servis (UU PDP).</label><div id="fe" class="er"></div><button id="kb" onclick="kirim()">Kirim Keluhan</button></div>'+
 '<p class="mu">Sudah punya kode servis? <a href="#status">Buka SISE untuk cek status barang Anda</a></p>'}
-function kirim(){var n=$("n").value.trim(),h=$("h").value.replace(/\D/g,""),j=$("j").value.trim(),k=$("k").value.trim(),e=$("fe");
+async function kirim(){var n=$("n").value.trim(),h=$("h").value.replace(/\D/g,""),j=$("j").value.trim(),k=$("k").value.trim(),e=$("fe");
 if(!n||!j||!k){e.textContent="Nama, jenis perangkat, dan keluhan wajib diisi.";return}
 if(h.length<9||h.length>14){e.textContent="Nomor HP tidak valid.";return}
-if(String($("cv").value).trim()!==String(cap)){e.textContent="Jawaban verifikasi salah.";newCap();return}
 if(!$("ck").checked){e.textContent="Centang persetujuan data pribadi.";return}
-var r={id:uniq("RQ-"),nama:n,hp:h,jenis:j,keluhan:k,tgl:new Date().toISOString(),st:"Baru"};D.req.push(r);save();
-var m=encodeURIComponent("Halo Adi Multi Service, saya "+n+". Kode permintaan: "+r.id+". Keluhan: "+k);
-$("f").innerHTML='<h2 class="ok">Keluhan terkirim</h2><p>Kode permintaan Anda:</p><div class="code">'+r.id+'</div><p class="mu">Simpan kode ini. Kami akan menghubungi Anda. Anda juga bisa langsung chat teknisi:</p><a class="b bw" href="https://wa.me/'+WA+'?text='+m+'">Chat Teknisi via WhatsApp</a>'}
-function status(){return '<h1>SISE: Cek Status Servis</h1><div class="c"><p class="mu">Masukkan kode servis dari teknisi dan 4 digit terakhir nomor HP Anda.</p><label>Kode servis</label><input id="sk" placeholder="SV-XXXXXX" maxlength="12"><label>4 digit terakhir HP</label><input id="s4" inputmode="numeric" maxlength="4"><div id="se" class="er"></div><button onclick="cek()">Cek</button></div><div id="sr"></div>'}
-function cek(){var e=$("se");if(fails>=5){e.textContent="Terlalu banyak percobaan. Coba lagi nanti atau hubungi teknisi.";return}
-var k=$("sk").value.trim().toUpperCase(),d=$("s4").value.trim();
-var g=D.gig.filter(function(x){return x.id===k&&x.hp.slice(-4)===d})[0];
-if(!g){fails++;e.textContent="Data tidak ditemukan. Periksa kembali kode dan nomor Anda.";$("sr").innerHTML="";return}
-e.textContent="";fails=0;var i=g.batal?-1:ST.indexOf(g.st);
+$("kb").disabled=true;e.textContent="";
+var r=await api("public/keluhan.php",{nama:n,hp:h,jenis:j,keluhan:k,captcha:$("cv").value.trim(),setuju:true});
+$("kb").disabled=false;
+if(!r.ok){e.textContent=r.j.error||NET;$("cv").value="";newCap();return}
+var m=encodeURIComponent("Halo Adi Multi Service, saya "+n+". Kode permintaan: "+r.j.kode+". Keluhan: "+k);
+$("f").innerHTML='<h2 class="ok">Keluhan terkirim</h2><p>Kode permintaan Anda:</p><div class="code">'+esc(r.j.kode)+'</div><p class="mu">Simpan kode ini. Kami akan menghubungi Anda. Anda juga bisa langsung chat teknisi:</p><a class="b bw" href="https://wa.me/'+esc(r.j.wa)+'?text='+m+'">Chat Teknisi via WhatsApp</a>'}
+function status(){return '<h1>SISE: Cek Status Servis</h1><div class="c"><p class="mu">Masukkan kode servis dari teknisi dan 4 digit terakhir nomor HP Anda.</p><label>Kode servis</label><input id="sk" placeholder="SV-XXXXXX" maxlength="12"><label>4 digit terakhir HP</label><input id="s4" inputmode="numeric" maxlength="4"><div id="se" class="er"></div><button id="sb" onclick="cek()">Cek</button></div><div id="sr"></div>'}
+async function cek(){var e=$("se");$("sb").disabled=true;
+var r=await api("public/status.php",{kode:$("sk").value.trim(),hp4:$("s4").value.trim()});$("sb").disabled=false;
+if(!r.ok){e.textContent=r.j.error||NET;$("sr").innerHTML="";return}
+var g=r.j,i=g.batal?-1:ST.indexOf(g.st);e.textContent="";
 $("sr").innerHTML='<div class="c"><div class="row"><b>'+esc(g.id)+'</b><span class="tag">'+(g.batal?"Dibatalkan":esc(g.st))+'</span></div><p>'+esc(g.jenis)+'</p><div class="steps">'+ST.map(function(s,x){return '<span class="'+(x<=i?"on":"")+'">'+s+'</span>'}).join("")+'</div>'+
 (g.estPick?'<p>Estimasi pengambilan: <b>'+esc(g.estPick)+'</b></p>':"")+'<p>Pembayaran: <b>'+(g.lunas?"Lunas":"Belum lunas")+'</b></p>'+(g.batal?'<p class="mu">Servis dibatalkan. Hubungi teknisi untuk pengambilan barang.</p>':"")+'</div>'}
-window.onhashchange=view;load();view();
+window.onhashchange=view;view();
 </script></body></html>
