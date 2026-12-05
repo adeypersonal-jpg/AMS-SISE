@@ -39,7 +39,13 @@ var AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 var ST=["Barang Masuk","Pengecekan","Menunggu Persetujuan","Sedang Diperbaiki","Selesai","Sudah Diambil"];
 var D={req:[],gig:[],log:[]},mem=false,authed=false,fails=0,cap=null;
 function load(){try{var s=localStorage.getItem("sise");if(s)D=JSON.parse(s)}catch(e){mem=true}
-if(!D.req.length&&!D.gig.length){D.req.push({id:"RQ-"+gen(6),nama:"Contoh Pelanggan",hp:"081234567890",jenis:"TV",keluhan:"Layar mati, lampu indikator menyala",tgl:new Date().toISOString(),st:"Baru"})}}
+if(!D.req.length&&!D.gig.length){D.req.push({id:"RQ-"+gen(6),nama:"Contoh Pelanggan",hp:"081234567890",jenis:"TV",keluhan:"Layar mati, lampu indikator menyala",tgl:new Date().toISOString(),st:"Baru"})}demoSeed()}
+function demoSeed(){var t=new Date().toISOString();
+function mk(id,nama,hp,jenis,kel,st,x){var g={id:id,reqId:"RQ-"+id.slice(3),nama:nama,hp:hp,jenis:jenis,keluhan:kel,tglReq:t,tglMasuk:t,st:st,kondisi:"",riwayat:"",diag:"",solusi:"",upah:0,spare:"",biaya:0,estPick:"",garansi:"",metode:"",lunas:false,edit:null,riw:[{s:st,t:t}]};for(var k in x)g[k]=x[k];return g}
+function ada(id){return D.gig.some(function(g){return g.id===id})}
+if(!ada("SV-DM4K7P"))D.gig.push(mk("SV-DM4K7P","Contoh Pelanggan","081234567890","TV LED 32 inci","Layar mati, lampu indikator menyala","Sedang Diperbaiki",{diag:"Backlight rusak",solusi:"Ganti strip LED",spare:"Strip LED, Rp150.000",upah:50000,biaya:200000,estPick:"3 hari",garansi:"30 hari"}));
+if(!ada("SV-TS9R2N"))D.gig.push(mk("SV-TS9R2N","Siti Aminah","085512345678","Kulkas 2 pintu","Tidak dingin","Selesai",{diag:"Freon bocor",solusi:"Isi ulang freon",biaya:250000,estPick:"Hari ini",garansi:"14 hari"}));
+save()}
 function save(){try{localStorage.setItem("sise",JSON.stringify(D))}catch(e){mem=true}}
 function gen(n){var s="",a=new Uint32Array(n);crypto.getRandomValues(a);for(var i=0;i<n;i++)s+=AL[a[i]%AL.length];return s}
 function uniq(p){var c;do{c=p+gen(6)}while(D.gig.concat(D.req).some(function(x){return x.id===c}));return c}
