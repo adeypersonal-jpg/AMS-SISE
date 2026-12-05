@@ -34,6 +34,7 @@ button,.b{display:inline-block;padding:10px 16px;border:0;border-radius:8px;back
 <script>
 var WA="6281200000000"; // TBD: ganti nomor WhatsApp Adi
 var PIN="1234"; // TBD: ganti PIN
+var USER="adi"; // ID demo, sama dengan versi XAMPP
 var AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 var ST=["Barang Masuk","Pengecekan","Menunggu Persetujuan","Sedang Diperbaiki","Selesai","Sudah Diambil"];
 var D={req:[],gig:[],log:[]},mem=false,authed=false,fails=0,cap=null;
@@ -50,8 +51,8 @@ function $(id){return document.getElementById(id)}
 function view(){var A=$("app");
 A.innerHTML=authed?sise():login()}
 function newCap(){var a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);cap=a+b;var e=$("cq");if(e)e.textContent=a+" + "+b+" = ?"}
-function login(){return '<h1>Masuk Panel Teknisi</h1><div class="c" style="max-width:360px"><label>PIN</label><input id="pn" type="password" inputmode="numeric"><div id="le" class="er"></div><button onclick="masuk()">Masuk</button><p class="mu">Demo: PIN 1234. Ganti sebelum dipakai.</p></div>'}
-function masuk(){if($("pn").value===PIN){authed=true;lg("Login");view()}else $("le").textContent="PIN salah."}
+function login(){return '<h1>Masuk Panel Teknisi</h1><div class="c" style="max-width:360px"><label>ID pengguna</label><input id="un" autocomplete="username"><label>PIN</label><input id="pn" type="password" inputmode="numeric"><div id="le" class="er"></div><button onclick="masuk()">Masuk</button><p class="mu">Demo: ID adi, PIN 1234. Ganti sebelum dipakai.</p></div>'}
+function masuk(){if($("un").value.trim()===USER&&$("pn").value===PIN){authed=true;lg("Login");view()}else $("le").textContent="ID atau PIN salah."}
 var tab="req";
 function sise(){var q=D.req.filter(function(r){return r.st==="Baru"}),p=D.gig.filter(function(g){return !g.batal&&g.st!=="Sudah Diambil"}),s=D.gig.filter(function(g){return g.batal||g.st==="Sudah Diambil"});
 var h='<div class="row"><h1>SISE</h1><button class="b2" onclick="authed=false;view()">Keluar</button></div>'+(mem?'<p class="er">Penyimpanan browser tidak tersedia; data hilang saat halaman ditutup.</p>':"")+

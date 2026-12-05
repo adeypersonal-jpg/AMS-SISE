@@ -14,7 +14,7 @@ Komunikasi lewat WhatsApp (tautan wa.me). Pembayaran hanya Cash/Transfer manual.
 
 - Demo statis (GitHub Pages, data di browser, tanpa backend):
   - Website: https://adeypersonal-jpg.github.io/AMS-SISE/demo/website/
-  - Panel: https://adeypersonal-jpg.github.io/AMS-SISE/demo/panel/ (PIN demo `1234`)
+  - Panel: https://adeypersonal-jpg.github.io/AMS-SISE/demo/panel/ (ID `adi`, PIN `1234`)
 - SRS v2.0: [docs/SRS-SISE-ADI-MULTI-SERVICE-v2.0.docx](docs/SRS-SISE-ADI-MULTI-SERVICE-v2.0.docx)
 
 GitHub Pages hanya melayani file statis, jadi versi dengan backend (`website/`, `panel/`, `api/`) tidak jalan di sana. Jalankan lokal dengan XAMPP atau di hosting PHP.
