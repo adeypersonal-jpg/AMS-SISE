@@ -25,7 +25,7 @@ GitHub Pages hanya melayani file statis, jadi versi dengan backend (`website/`, 
 website/    Website Pelanggan (memanggil ../api/)
 panel/      Panel Teknisi (memanggil ../api/)
 api/        PHP (PDO). public/ untuk pelanggan, panel/ untuk teknisi (wajib login)
-database/   schema.sql (MySQL/MariaDB)
+database/   schema.sql (MySQL/MariaDB), contoh_permintaan.sql (3 permintaan contoh)
 tests/      smoke.sh (uji API otomatis, SQLite)
 demo/       prototipe lama berbasis localStorage, untuk GitHub Pages
 docs/       SRS dan diagram
