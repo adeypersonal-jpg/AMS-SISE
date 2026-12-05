@@ -32,6 +32,8 @@ button,.b{display:inline-block;padding:10px 16px;border:0;border-radius:8px;back
 <nav><b>ADI MULTI SERVICE</b><div><a href="#beranda">Beranda</a><a href="#status">SISE Cek Status</a></div></nav>
 <div class="w" id="app"></div>
 <script>
+// Di GitHub Pages tidak ada PHP/MySQL: arahkan ke versi demo (data di browser).
+if(/\.github\.io$/.test(location.hostname))location.replace("../demo/website/"+location.hash);
 var API="../api/",cap=null;
 var ST=["Barang Masuk","Pengecekan","Menunggu Persetujuan","Sedang Diperbaiki","Selesai","Sudah Diambil"];
 var NET="Server tidak dapat dihubungi. Coba lagi nanti.";

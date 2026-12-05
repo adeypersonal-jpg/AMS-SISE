@@ -32,6 +32,8 @@ button,.b{display:inline-block;padding:10px 16px;border:0;border-radius:8px;back
 <nav><b>ADI MULTI SERVICE &middot; Panel Teknisi</b></nav>
 <div class="w" id="app"></div>
 <script>
+// Di GitHub Pages tidak ada PHP/MySQL: arahkan ke versi demo (data di browser).
+if(/\.github\.io$/.test(location.hostname))location.replace("../demo/panel/"+location.hash);
 var API="../api/",CS="",authed=false,tab="req",D={req:[],gig:[],arc:[]},editing={};
 var ST=["Barang Masuk","Pengecekan","Menunggu Persetujuan","Sedang Diperbaiki","Selesai","Sudah Diambil"];
 var NET="Server tidak dapat dihubungi.";
